@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PasswordGeneratorView: View {
-    @State private var generatedPassword = "Password"
+    @State private var generatedPassword: String? = nil
     @State private var isPresenting = false
     @State private var isAlerting = false
     
@@ -20,13 +20,23 @@ struct PasswordGeneratorView: View {
     var body: some View {
         NavigationStack {
             VStack {
+                Text("Password Generator")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
                 Spacer()
                 Image(systemName: "lock.circle")
                     .foregroundStyle(.blue)
                     .font(Font.system(size: 100))
-                Text(generatedPassword)
-                    .font(Font.system(size: passwordLength(passwordConfig.settings.passwordLength), design: .monospaced))
+                Text(generatedPassword ?? "********")
+                    .font(Font.system(size: 25, design: .monospaced))
                     .padding(.top, 20)
+                    //.padding(5)
+                    .overlay(
+                        Rectangle()
+                            .frame(height: 1)
+                            .foregroundStyle(.blue),
+                        alignment: .bottom
+                    )
                 Spacer()
                 Button("Generate Password") {
                     generatedPassword = createNewPassword.generatePasswordString(
@@ -59,8 +69,17 @@ struct PasswordGeneratorView: View {
             }
             .sheet(isPresented: $isPresenting, content: {
                 NavigationStack {
-                    ConfigureView(useNumbers: $passwordConfig.settings.useNumbers, useSymbols: $passwordConfig.settings.useSymbols, isPresenting: $isPresenting, passwordLength: $passwordConfig.settings.passwordLength)
+                    ConfigureView(
+                        useNumbers: $passwordConfig.settings.useNumbers,
+                        useSymbols: $passwordConfig.settings.useSymbols,
+                        isPresenting: $isPresenting,
+                        passwordLength: $passwordConfig.settings.passwordLength
+                    )
                         .toolbar {
+//                            ToolbarItem(placement: .principal) {
+//                                Text("Settings")
+//                                    .font(.title)
+//                            }
                             ToolbarItem(placement: .topBarTrailing) {
                                 Button(action: {
                                     isPresenting = false
@@ -75,25 +94,14 @@ struct PasswordGeneratorView: View {
     }
     
     // copy to clipboard
-    let copyToClipboard = { (textToCopy: String) -> Bool in
-        // Don't copy if it's just "Password"
-        if textToCopy != "Password" {
-            UIPasteboard.general.string = textToCopy
-            
-            // alert if text is copied
-            return true
-        } else {
+    let copyToClipboard = { (textToCopy: String?) -> Bool in
+        // if value is nil don't do anything
+        guard let textToCopy else {
             return false
         }
-    }
-    
-    // resize password
-    func passwordLength(_ charLength: Int) -> CGFloat {
-        if charLength > 10 {
-            return 25
-        } else {
-            return 50
-        }
+        
+        UIPasteboard.general.string = textToCopy
+        return true
     }
 }
 

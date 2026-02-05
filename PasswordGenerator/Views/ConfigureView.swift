@@ -15,16 +15,25 @@ struct ConfigureView: View {
     
     var body: some View {
         NavigationStack {
-            Text("Password Settings")
-                .font(.largeTitle)
             Form {
-                Section(header: Text("Password Options")) {
+                Section(header: Text("Password Length")) {
+                    // TODO: add a textfield with a dismissable keyboard
+//                    TextField("", value: $passwordLength, formatter: NumberFormatter())
+//                        .keyboardType(.numberPad)
                     Stepper(
-                        "Password length: \(passwordLength)",
+                        "Length: \(passwordLength)",
                         value: $passwordLength,
                         in: 8...25,
                         step: 1
                     )
+                }
+                Section(header: Text("Character Options")) {
+//                    Stepper(
+//                        "Password length: \(passwordLength)",
+//                        value: $passwordLength,
+//                        in: 8...25,
+//                        step: 1
+//                    )
                     Toggle("Use numbers", isOn: $useNumbers)
                     Toggle("Use symbols", isOn: $useSymbols)
                 }
@@ -36,8 +45,20 @@ struct ConfigureView: View {
                     Spacer()
                 }
             }
+            .navigationTitle(Text("Configure"))
         }
     }
+    
+    // correct manually entered number
+//    let checkPasswordLength = { passwordLength in
+//        if passwordLength < 8 {
+//            return 8
+//        } else if passwordLength > 25 {
+//            return 25
+//        } else {
+//            return passwordLength
+//        }
+//    }
 }
 
 #Preview {
